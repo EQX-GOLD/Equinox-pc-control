@@ -12,7 +12,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
@@ -32,19 +32,103 @@
     };
   </script>
   <style>
+    /* =====================================================================
+       SISTEMA DE DISEÑO MODERNO — EQUINOX GOLD | FORTEQ
+       Variables :root, elevación multicapa, transiciones y micro-interacciones
+       ===================================================================== */
+    :root {
+      --eqx-navy: #0B1E36;
+      --eqx-navy-light: #132F52;
+      --eqx-gold: #C59B27;
+      --eqx-gold-bright: #D4AF37;
+      --eqx-gold-soft: rgba(212, 175, 55, 0.22);
+      --surface-bg: #F1F5F9;
+      --surface-card: #FFFFFF;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --shadow-card: 0 4px 20px -2px rgba(11, 30, 54, 0.06), 0 1px 3px rgba(11, 30, 54, 0.05);
+      --shadow-card-hover: 0 12px 28px -6px rgba(11, 30, 54, 0.11), 0 4px 10px -2px rgba(11, 30, 54, 0.06);
+      --shadow-glow-gold: 0 0 0 3px rgba(212, 175, 55, 0.28), 0 6px 20px rgba(197, 155, 39, 0.25);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #F3F5F8;
-      color: #0B1E36;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(212, 175, 55, 0.07), transparent 38%),
+        radial-gradient(circle at 90% 10%, rgba(19, 47, 82, 0.06), transparent 40%),
+        var(--surface-bg);
+      color: var(--eqx-navy);
+      -webkit-font-smoothing: antialiased;
     }
-    .signature-canvas {
-      touch-action: none;
-      cursor: crosshair;
+
+    h1, h2, h3, #statusHeadline {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
     }
+
+    /* Barra superior con sutil barrido dorado metálico */
+    header {
+      position: relative;
+      background: linear-gradient(135deg, #08172A 0%, #0B1E36 52%, #132F52 100%) !important;
+      border-bottom: none !important;
+    }
+    header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #9C7714 0%, #D4AF37 25%, #F2D778 50%, #C59B27 75%, #9C7714 100%);
+      background-size: 220% 100%;
+      animation: gold-shimmer 7s linear infinite;
+    }
+
+    /* Transiciones fluidas de color y estado */
+    button, input, select, textarea, .tab-btn, #statusBanner, #statusDotWrapper, #shiftBadgeHeader, .bg-white.rounded-xl {
+      transition:
+        background-color 0.35s ease,
+        color 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease,
+        transform 0.25s var(--ease-smooth),
+        opacity 0.25s ease;
+    }
+
+    /* Elevación moderna para tarjetas principales */
+    main .bg-white.rounded-xl {
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+    #statusBanner:hover {
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Micro-interacciones en botones y campos */
+    button:not(:disabled):active {
+      transform: translateY(1px) scale(0.985);
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.35);
+      border-color: var(--eqx-gold-bright) !important;
+    }
+    button:disabled {
+      opacity: 0.65;
+    }
+
+    /* Botones dorados principales con brillo suave en hover */
+    button[class*="bg-[#C59B27]"]:not(:disabled):hover {
+      box-shadow: var(--shadow-glow-gold);
+      transform: translateY(-1px);
+    }
+
+    /* Pestañas modernas con transición fluida */
     .tab-active {
-      border-bottom: 3px solid #D4AF37;
+      border-bottom: 3px solid var(--eqx-gold-bright);
       color: #FFFFFF;
-      background-color: rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(212, 175, 55, 0.16) 100%);
+      box-shadow: inset 0 -1px 0 rgba(212, 175, 55, 0.35);
     }
     .tab-inactive {
       border-bottom: 3px solid transparent;
@@ -52,11 +136,164 @@
     }
     .tab-inactive:hover {
       color: #FFFFFF;
-      background-color: rgba(255, 255, 255, 0.04);
+      background-color: rgba(255, 255, 255, 0.06);
     }
+
+    /* Indicador vivo (pulso rítmico) para semáforo de estado */
+    #statusDotWrapper {
+      position: relative;
+      z-index: 1;
+    }
+    #statusDotWrapper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      animation: pulse-ring 2.2s ease-out infinite;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .pulse-emerald::before {
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+    }
+    .pulse-amber::before {
+      box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.60);
+    }
+    .pulse-rose::before {
+      box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55);
+    }
+
+    /* Animación de destello / intermitencia al cambiar de estado */
+    .state-flash {
+      animation: state-flash-anim 0.65s var(--ease-smooth);
+    }
+
+    /* Entrada suave de paneles al cambiar pestaña */
+    .panel-enter {
+      animation: panel-enter-anim 0.38s var(--ease-smooth);
+    }
+
+    /* Entrada suave de modales */
+    #signatureModal:not(.hidden) > div,
+    #confirmModal:not(.hidden) > div,
+    #adminLoginModal:not(.hidden) > div {
+      animation: modal-pop-anim 0.28s var(--ease-smooth);
+    }
+
+    /* Toasts modernos */
+    .toast-enter {
+      animation: toast-in-anim 0.34s var(--ease-smooth);
+    }
+    .toast-exit {
+      animation: toast-out-anim 0.26s ease forwards;
+    }
+
+    /* Slots de disponibilidad con elevación al pasar el cursor */
+    #dayTimelineGrid button:not(:disabled):hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px -4px rgba(16, 185, 129, 0.35);
+    }
+
+    .signature-canvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    @keyframes gold-shimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 220% 50%; }
+    }
+
+    @keyframes pulse-ring {
+      0% {
+        transform: scale(0.96);
+        opacity: 0.78;
+        box-shadow: 0 0 0 0 currentColor;
+      }
+      70% {
+        transform: scale(1.18);
+        opacity: 0;
+        box-shadow: 0 0 0 12px transparent;
+      }
+      100% {
+        transform: scale(1.18);
+        opacity: 0;
+        box-shadow: 0 0 0 12px transparent;
+      }
+    }
+
+    @keyframes state-flash-anim {
+      0% {
+        transform: scale(1);
+        box-shadow: var(--shadow-card);
+      }
+      35% {
+        transform: scale(1.012) translateY(-2px);
+        box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.32), 0 14px 32px -6px rgba(11, 30, 54, 0.16);
+      }
+      100% {
+        transform: scale(1) translateY(0);
+        box-shadow: var(--shadow-card);
+      }
+    }
+
+    @keyframes panel-enter-anim {
+      0% {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes modal-pop-anim {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes toast-in-anim {
+      0% {
+        opacity: 0;
+        transform: translateX(24px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    @keyframes toast-out-anim {
+      0% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(24px) scale(0.96);
+      }
+    }
+
+    /* Accesibilidad: respetar preferencias de movimiento reducido */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
     @media print {
       body {
-        background-color: #FFFFFF !important;
+        background: #FFFFFF !important;
       }
       .no-print {
         display: none !important;
@@ -256,7 +493,7 @@
             <!-- Empresa contratista -->
             <div>
               <label for="ciCompany" class="block text-sm font-semibold text-[#0B1E36] mb-1.5">
-                Empresa contratista <span class="text-red-600">*</span>
+                Empresa <span class="text-red-600">*</span>
               </label>
               <input
                 type="text"
@@ -485,7 +722,7 @@
 
             <div>
               <label for="bkCompany" class="block text-sm font-semibold text-[#0B1E36] mb-1">
-                Empresa contratista <span class="text-red-600">*</span>
+                Empresa <span class="text-red-600">*</span>
               </label>
               <input
                 type="text"
@@ -1490,12 +1727,13 @@
         info: 'bg-[#132F52] border-sky-400 text-white'
       };
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto rounded-lg border-l-4 px-4 py-3 shadow-lg text-sm font-medium flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
+      toast.className = `toast-enter pointer-events-auto rounded-xl border-l-4 px-4 py-3 shadow-xl text-sm font-medium flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
       toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
       container.appendChild(toast);
       setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 300);
+        toast.classList.remove('toast-enter');
+        toast.classList.add('toast-exit');
+        setTimeout(() => toast.remove(), 280);
       }, 3600);
     }
 
@@ -1710,7 +1948,7 @@
       const checkOutCard = document.getElementById('kioskCheckOutCard');
 
       if (active) {
-        dotWrapper.className = 'w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 bg-amber-100';
+        dotWrapper.className = 'w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 bg-amber-100 text-amber-500 pulse-amber';
         emoji.textContent = '🟠';
         headline.textContent = `EN USO POR ${active.contractorName} - ${active.company}`;
         subline.textContent = `Inicio: ${active.startTime} • Salida estimada: ${active.estEndTime || '--:--'} • Motivo: ${active.reason}`;
@@ -1732,12 +1970,12 @@
         const nowMinBanner = new Date().getHours() * 60 + new Date().getMinutes();
         const blockNow = BusinessRules.findActiveBlockAtMinute(AppState.blocks, BusinessRules.getTodayISO(), nowMinBanner);
         if (blockNow) {
-          dotWrapper.className = 'w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 bg-rose-100';
+          dotWrapper.className = 'w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 bg-rose-100 text-rose-500 pulse-rose';
           emoji.textContent = '🔴';
           headline.textContent = 'BLOQUEADA POR ADMINISTRACIÓN';
           subline.textContent = `${BusinessRules.getBlockScopeLabel(blockNow.scope)} — Motivo: ${blockNow.reason}`;
         } else {
-          dotWrapper.className = 'w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 bg-emerald-100';
+          dotWrapper.className = 'w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 bg-emerald-100 text-emerald-500 pulse-emerald';
           emoji.textContent = '🟢';
           headline.textContent = 'DISPONIBLE';
           subline.textContent = 'La computadora compartida está libre para iniciar una nueva sesión.';
@@ -2412,7 +2650,13 @@
         btn.classList.toggle('tab-inactive', !isTarget);
       });
       document.querySelectorAll('.tab-panel').forEach(panel => {
-        panel.classList.toggle('hidden', panel.id !== `panel-${tabName}`);
+        const isTarget = panel.id === `panel-${tabName}`;
+        panel.classList.toggle('hidden', !isTarget);
+        if (isTarget) {
+          panel.classList.remove('panel-enter');
+          void panel.offsetWidth;
+          panel.classList.add('panel-enter');
+        }
       });
       if (tabName === 'kiosk' && getActiveSession()) {
         setTimeout(() => SignaturePad.resize(), 30);
@@ -2573,6 +2817,33 @@
           openAdminLoginModal();
         }
       } catch (err) {}
+
+      // Cerrar cualquier modal abierto con la tecla Escape (accesibilidad UX)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.getElementById('signatureModal').classList.add('hidden');
+          closeConfirmModal();
+          closeAdminLoginModal();
+        }
+      });
+
+      // Destello suave cuando cambia el estado del semáforo
+      const triggerBannerFlash = () => {
+        const banner = document.getElementById('statusBanner');
+        const h = document.getElementById('statusHeadline');
+        if (!banner || !h) return;
+        const curr = h.textContent;
+        const prev = banner.getAttribute('data-prev-state');
+        if (prev && prev !== curr) {
+          banner.classList.remove('state-flash');
+          void banner.offsetWidth;
+          banner.classList.add('state-flash');
+        }
+        banner.setAttribute('data-prev-state', curr);
+      };
+      const bannerObserver = new MutationObserver(triggerBannerFlash);
+      const headlineEl = document.getElementById('statusHeadline');
+      if (headlineEl) bannerObserver.observe(headlineEl, { childList: true, characterData: true, subtree: true });
 
       document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
       document.getElementById('confirmAcceptBtn').addEventListener('click', () => {
