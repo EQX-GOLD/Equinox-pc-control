@@ -9,6 +9,7 @@
   <!-- Firebase SDK (Cloud Firestore en tiempo real - Plan Spark Gratis) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -611,14 +612,7 @@
           </div>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
-          <button
-            type="button"
-            id="openChangePinBtn"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#132F52] hover:bg-[#1e4270] text-slate-200 border border-white/15 text-xs font-semibold transition-colors"
-          >
-            <i data-lucide="key-round" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
-            Cambiar PIN
-          </button>
+          <span id="adminUserEmail" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#132F52] text-slate-200 border border-white/15 text-xs font-medium"></span>
           <button
             type="button"
             id="adminPanelLogoutBtn"
@@ -805,7 +799,7 @@
       <span>© 2026 Equinox Gold — Control de Acceso de Contratistas</span>
       <span id="storageModeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">
         <span id="storageModeDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-        <span id="storageModeText">Conectando a Firebase Firestore...</span>
+        <span id="storageModeText">Conectando al sistema...</span>
       </span>
     </div>
   </footer>
@@ -854,7 +848,7 @@
     </div>
   </div>
 
-  <!-- Modal de Acceso Administrador (PIN) -->
+  <!-- Modal de Acceso Administrador (Firebase Authentication) -->
   <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-[#0B1E36] px-5 py-4 flex items-center justify-between border-b-2 border-[#C59B27]">
@@ -868,19 +862,28 @@
       </div>
       <form id="adminLoginForm" class="p-5 space-y-4" novalidate>
         <p class="text-xs text-slate-600 leading-relaxed">
-          Ingrese el PIN de supervisión para desbloquear la <strong>Bitácora y Supervisión</strong>.
-          <span class="block mt-1 text-slate-500">PIN inicial de demostración: <strong class="text-[#0B1E36]">2026</strong></span>
+          Inicie sesión con su correo y contraseña de supervisión para desbloquear la <strong>Bitácora y Supervisión</strong>.
         </p>
         <div>
-          <label for="adminPinInput" class="block text-xs font-semibold text-[#0B1E36] mb-1.5">PIN de Administrador</label>
+          <label for="adminEmailInput" class="block text-xs font-semibold text-[#0B1E36] mb-1.5">Correo electrónico</label>
+          <input
+            type="email"
+            id="adminEmailInput"
+            autocomplete="username"
+            required
+            placeholder="admin@empresa.com"
+            class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0B1E36] focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:border-[#D4AF37]"
+          />
+        </div>
+        <div>
+          <label for="adminPasswordInput" class="block text-xs font-semibold text-[#0B1E36] mb-1.5">Contraseña</label>
           <input
             type="password"
-            id="adminPinInput"
-            inputmode="numeric"
-            maxlength="12"
-            autocomplete="off"
-            placeholder="Ingrese su PIN"
-            class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0B1E36] tracking-widest focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:border-[#D4AF37]"
+            id="adminPasswordInput"
+            autocomplete="current-password"
+            required
+            placeholder="••••••••"
+            class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0B1E36] focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:border-[#D4AF37]"
           />
         </div>
         <div id="adminLoginError" class="hidden rounded-lg p-2.5 bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
@@ -888,47 +891,9 @@
           <button type="button" id="cancelAdminLoginBtn" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">
             Cancelar
           </button>
-          <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#C59B27] hover:bg-[#D4AF37] text-[#0B1E36] text-xs font-bold transition-colors">
+          <button type="submit" id="adminLoginSubmitBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#C59B27] hover:bg-[#D4AF37] text-[#0B1E36] text-xs font-bold transition-colors">
             <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
             Ingresar
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal para Cambiar PIN de Administrador -->
-  <div id="changePinModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="bg-[#0B1E36] px-5 py-4 flex items-center justify-between border-b-2 border-[#C59B27]">
-        <div class="flex items-center gap-2">
-          <i data-lucide="key-round" class="w-4 h-4 text-[#D4AF37]"></i>
-          <h3 class="text-sm font-bold text-white">Cambiar PIN de Supervisión</h3>
-        </div>
-        <button type="button" id="closeChangePinBtn" class="text-slate-300 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <form id="changePinForm" class="p-5 space-y-3.5" novalidate>
-        <div>
-          <label for="currentPinInput" class="block text-xs font-semibold text-[#0B1E36] mb-1">PIN actual</label>
-          <input type="password" id="currentPinInput" inputmode="numeric" maxlength="12" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D4AF37]" />
-        </div>
-        <div>
-          <label for="newPinInput" class="block text-xs font-semibold text-[#0B1E36] mb-1">Nuevo PIN (mínimo 4 dígitos)</label>
-          <input type="password" id="newPinInput" inputmode="numeric" maxlength="12" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D4AF37]" />
-        </div>
-        <div>
-          <label for="confirmNewPinInput" class="block text-xs font-semibold text-[#0B1E36] mb-1">Confirmar nuevo PIN</label>
-          <input type="password" id="confirmNewPinInput" inputmode="numeric" maxlength="12" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D4AF37]" />
-        </div>
-        <div id="changePinError" class="hidden rounded-lg p-2.5 bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" id="cancelChangePinBtn" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">
-            Cancelar
-          </button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-[#C59B27] hover:bg-[#D4AF37] text-[#0B1E36] text-xs font-bold">
-            Guardar PIN
           </button>
         </div>
       </form>
@@ -1318,7 +1283,7 @@
       init(onDataChange) {
         try {
           if (!window.firebase || !window.firebase.initializeApp) {
-            this.setBadge(false, 'Modo Local (sin SDK de Firebase)');
+            this.setBadge(false, 'Modo sin conexión');
             return false;
           }
           if (!window.firebase.apps || !window.firebase.apps.length) {
@@ -1336,12 +1301,12 @@
               });
               items.sort((a, b) => (b.date + (b.startTime || '')).localeCompare(a.date + (a.startTime || '')));
               DataRepo._writeRaw(items);
-              this.setBadge(true, 'Firebase Firestore • Sincronizado en tiempo real');
+              this.setBadge(true, 'Sistema en línea • Sincronizado');
               if (typeof onDataChange === 'function') onDataChange();
             },
             (err) => {
               console.warn('Firestore logs fallback:', err);
-              this.setBadge(false, 'Modo Local (revisar conexión o reglas Firebase)');
+              this.setBadge(false, 'Modo sin conexión');
             }
           );
 
@@ -1363,7 +1328,7 @@
           return true;
         } catch (err) {
           console.warn('Error iniciando Firebase:', err);
-          this.setBadge(false, 'Modo Local (Firebase no disponible)');
+          this.setBadge(false, 'Modo sin conexión');
           return false;
         }
       },
@@ -1372,7 +1337,7 @@
         if (!this.db) return;
         this.db.collection('pc_usage_logs').doc(String(record.id)).set(record).catch((err) => {
           console.warn('No se pudo guardar log en Firestore:', err);
-          this.setBadge(false, 'Error de sincronización con Firebase');
+          this.setBadge(false, 'Error de sincronización');
         });
       },
 
@@ -1380,7 +1345,7 @@
         if (!this.db) return;
         this.db.collection('pc_usage_logs').doc(String(id)).set(patch, { merge: true }).catch((err) => {
           console.warn('No se pudo actualizar log en Firestore:', err);
-          this.setBadge(false, 'Error de sincronización con Firebase');
+          this.setBadge(false, 'Error de sincronización');
         });
       },
 
@@ -1482,27 +1447,28 @@
      * 4. CONTROLADOR DE INTERFAZ Y ESTADO DE LA APLICACIÓN
      * =========================================================================
      */
-    const ADMIN_PIN_KEY = 'eqx_admin_pin_v1';
-    const DEFAULT_ADMIN_PIN = '2026';
-
     const AdminAuth = {
-      getPin() {
-        try {
-          return window.localStorage.getItem(ADMIN_PIN_KEY) || DEFAULT_ADMIN_PIN;
-        } catch (err) {
-          return this._memPin || DEFAULT_ADMIN_PIN;
+      getAuth() {
+        if (!window.firebase || !window.firebase.auth) return null;
+        if (!window.firebase.apps || !window.firebase.apps.length) {
+          window.firebase.initializeApp(FIREBASE_CONFIG);
         }
+        return window.firebase.auth();
       },
-      setPin(newPin) {
-        this._memPin = newPin;
-        try {
-          window.localStorage.setItem(ADMIN_PIN_KEY, newPin);
-        } catch (err) {
-          // Fallback en memoria si localStorage está bloqueado
+      async signIn(email, password) {
+        const auth = this.getAuth();
+        if (!auth) throw new Error('El servicio de acceso no está disponible. Verifique su conexión a internet.');
+        return await auth.signInWithEmailAndPassword(email, password);
+      },
+      async signOut() {
+        const auth = this.getAuth();
+        if (auth) await auth.signOut();
+      },
+      onChange(callback) {
+        const auth = this.getAuth();
+        if (auth) {
+          auth.onAuthStateChanged(callback);
         }
-      },
-      verify(pin) {
-        return String(pin).trim() === String(this.getPin()).trim();
       }
     };
 
@@ -2410,34 +2376,28 @@
 
     function openAdminLoginModal() {
       document.getElementById('adminLoginError').classList.add('hidden');
-      document.getElementById('adminPinInput').value = '';
+      document.getElementById('adminPasswordInput').value = '';
       document.getElementById('adminLoginModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('adminPinInput').focus(), 50);
+      setTimeout(() => document.getElementById('adminEmailInput').focus(), 50);
     }
 
     function closeAdminLoginModal() {
       document.getElementById('adminLoginModal').classList.add('hidden');
     }
 
-    function logoutAdmin() {
+    async function logoutAdmin() {
+      try {
+        await AdminAuth.signOut();
+      } catch (err) {}
       AppState.isAdmin = false;
+      const emailBadge = document.getElementById('adminUserEmail');
+      if (emailBadge) emailBadge.textContent = '';
       updateAdminUI();
       if (AppState.activeTab === 'logbook') {
         switchTab('kiosk');
       }
       renderBookingModule();
       showToast('Sesión de administrador cerrada. Vista de contratistas activa.', 'info');
-    }
-
-    function openChangePinModal() {
-      document.getElementById('changePinError').classList.add('hidden');
-      document.getElementById('changePinForm').reset();
-      document.getElementById('changePinModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('currentPinInput').focus(), 50);
-    }
-
-    function closeChangePinModal() {
-      document.getElementById('changePinModal').classList.add('hidden');
     }
 
     function switchTab(tabName) {
@@ -2544,58 +2504,64 @@
         if (e.target.id === 'adminLoginModal') closeAdminLoginModal();
       });
 
-      document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+      document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const pin = document.getElementById('adminPinInput').value;
+        const email = document.getElementById('adminEmailInput').value.trim();
+        const password = document.getElementById('adminPasswordInput').value;
         const errBox = document.getElementById('adminLoginError');
-        if (!AdminAuth.verify(pin)) {
-          errBox.textContent = 'PIN incorrecto. Intente nuevamente.';
-          errBox.classList.remove('hidden');
-          document.getElementById('adminPinInput').value = '';
-          document.getElementById('adminPinInput').focus();
-          return;
-        }
-        AppState.isAdmin = true;
-        closeAdminLoginModal();
-        updateAdminUI();
-        renderAll();
-        switchTab('logbook');
-        showToast('Modo Supervisión desbloqueado.');
-      });
-
-      document.getElementById('openChangePinBtn').addEventListener('click', openChangePinModal);
-      document.getElementById('closeChangePinBtn').addEventListener('click', closeChangePinModal);
-      document.getElementById('cancelChangePinBtn').addEventListener('click', closeChangePinModal);
-      document.getElementById('changePinModal').addEventListener('click', (e) => {
-        if (e.target.id === 'changePinModal') closeChangePinModal();
-      });
-
-      document.getElementById('changePinForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const currentPin = document.getElementById('currentPinInput').value.trim();
-        const newPin = document.getElementById('newPinInput').value.trim();
-        const confirmPin = document.getElementById('confirmNewPinInput').value.trim();
-        const errBox = document.getElementById('changePinError');
+        const submitBtn = document.getElementById('adminLoginSubmitBtn');
         errBox.classList.add('hidden');
 
-        if (!AdminAuth.verify(currentPin)) {
-          errBox.textContent = 'El PIN actual no coincide.';
+        if (!email || !password) {
+          errBox.textContent = 'Ingrese su correo electrónico y contraseña.';
           errBox.classList.remove('hidden');
           return;
         }
-        if (newPin.length < 4) {
-          errBox.textContent = 'El nuevo PIN debe tener al menos 4 caracteres.';
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Verificando...';
+        try {
+          const cred = await AdminAuth.signIn(email, password);
+          AppState.isAdmin = true;
+          const emailBadge = document.getElementById('adminUserEmail');
+          if (emailBadge && cred.user && cred.user.email) {
+            emailBadge.textContent = cred.user.email;
+          }
+          closeAdminLoginModal();
+          updateAdminUI();
+          renderAll();
+          switchTab('logbook');
+          showToast('Sesión de supervisión iniciada.');
+        } catch (err) {
+          let msg = 'Correo o contraseña incorrectos.';
+          if (err && err.code === 'auth/too-many-requests') {
+            msg = 'Demasiados intentos fallidos. Espere unos minutos e intente de nuevo.';
+          } else if (err && err.code === 'auth/invalid-email') {
+            msg = 'El formato del correo electrónico no es válido.';
+          } else if (err && err.message && err.message.includes('no está disponible')) {
+            msg = err.message;
+          }
+          errBox.textContent = msg;
           errBox.classList.remove('hidden');
-          return;
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i data-lucide="unlock" class="w-3.5 h-3.5"></i> Ingresar';
+          if (window.lucide) window.lucide.createIcons();
         }
-        if (newPin !== confirmPin) {
-          errBox.textContent = 'La confirmación del nuevo PIN no coincide.';
-          errBox.classList.remove('hidden');
-          return;
+      });
+
+      // Mantener sesión activa de supervisión automáticamente con Firebase Auth
+      AdminAuth.onChange((user) => {
+        if (user) {
+          AppState.isAdmin = true;
+          const emailBadge = document.getElementById('adminUserEmail');
+          if (emailBadge && user.email) emailBadge.textContent = user.email;
+          updateAdminUI();
+          renderBookingModule();
+        } else {
+          AppState.isAdmin = false;
+          updateAdminUI();
         }
-        AdminAuth.setPin(newPin);
-        closeChangePinModal();
-        showToast('PIN de supervisión actualizado correctamente.');
       });
 
       updateAdminUI();
