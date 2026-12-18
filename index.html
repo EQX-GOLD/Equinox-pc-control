@@ -10,6 +10,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <!-- ExcelJS para exportar reportes .xlsx con diseño corporativo real -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -996,7 +998,7 @@
               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#C59B27] hover:bg-[#D4AF37] text-[#0B1E36] text-xs font-bold shadow-sm transition-colors"
             >
               <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-              Exportar Excel (CSV)
+              Exportar Excel (.xlsx)
             </button>
             <button
               type="button"
@@ -2596,51 +2598,225 @@
       );
     }
 
-    function exportLogbookCSV() {
+    async function exportLogbookCSV() {
       const rows = getFilteredLogbookRecords();
       if (rows.length === 0) {
         showToast('No hay registros para exportar.', 'error');
         return;
       }
 
+      const todayStr = new Date().toLocaleDateString('es-ES');
+      const totalMinutes = rows
+        .filter(r => r.status === 'Completado')
+        .reduce((acc, r) => acc + (Number(r.durationMinutes) || 0), 0);
+
+      // Exportación real .xlsx con diseño corporativo EQUINOX GOLD | MINA EL LIMÓN
+      if (window.ExcelJS) {
+        try {
+          const wb = new window.ExcelJS.Workbook();
+          wb.creator = 'Equinox Gold | FORTEQ';
+          const ws = wb.addWorksheet('Bitácora PC Contratistas', {
+            views: [{ showGridLines: true }]
+          });
+
+          const columns = [
+            { key: 'num', width: 7 },
+            { key: 'date', width: 13 },
+            { key: 'name', width: 30 },
+            { key: 'company', width: 28 },
+            { key: 'reason', width: 28 },
+            { key: 'start', width: 11 },
+            { key: 'end', width: 13 },
+            { key: 'duration', width: 15 },
+            { key: 'status', width: 14 },
+            { key: 'sig', width: 24 }
+          ];
+          ws.columns = columns;
+
+          // Fila 1: Banner principal azul marino con título dorado
+          ws.mergeCells('A1:J1');
+          const c1 = ws.getCell('A1');
+          c1.value = 'EQUINOX GOLD  |  MINA EL LIMÓN';
+          c1.font = { name: 'Calibri', size: 16, bold: true, color: { argb: 'FFD4AF37' } };
+          c1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B1E36' } };
+          c1.alignment = { vertical: 'middle', horizontal: 'center' };
+          ws.getRow(1).height = 30;
+
+          // Fila 2: Subtítulo blanco sobre azul marino
+          ws.mergeCells('A2:J2');
+          const c2 = ws.getCell('A2');
+          c2.value = 'CONTROL DE ACCESO Y USO DE PC (CONTRATISTAS)';
+          c2.font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
+          c2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B1E36' } };
+          c2.alignment = { vertical: 'middle', horizontal: 'center' };
+          ws.getRow(2).height = 24;
+
+          // Fila 3: Franja teal/corporativa
+          ws.mergeCells('A3:J3');
+          const c3 = ws.getCell('A3');
+          c3.value = 'FORTEQ — FORMACIÓN Y TALENTO MINERO  |  Horario: Lunes a Viernes 07:00–12:00 / 13:00–17:00';
+          c3.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          c3.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF164E63' } };
+          c3.alignment = { vertical: 'middle', horizontal: 'center' };
+          ws.getRow(3).height = 22;
+
+          // Fila 4: Metadatos (Fecha y Responsable)
+          ws.mergeCells('A4:F4');
+          const c4a = ws.getCell('A4');
+          c4a.value = `Fecha de generación: ${todayStr}`;
+          c4a.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF0B1E36' } };
+          c4a.alignment = { vertical: 'middle', horizontal: 'left' };
+
+          ws.mergeCells('G4:J4');
+          const c4b = ws.getCell('G4');
+          c4b.value = 'Responsable: __________________________';
+          c4b.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF0B1E36' } };
+          c4b.alignment = { vertical: 'middle', horizontal: 'right' };
+          ws.getRow(4).height = 22;
+
+          // Fila 5: Encabezados de tabla
+          const headers = [
+            'N°',
+            'Fecha',
+            'Nombre y Apellido',
+            'Empresa',
+            'Motivo de Uso',
+            'Hora Inicio',
+            'Hora Salida',
+            'Duración Total',
+            'Estado',
+            'Firma Digital'
+          ];
+          const headerRow = ws.getRow(5);
+          headers.forEach((h, idx) => {
+            const cell = headerRow.getCell(idx + 1);
+            cell.value = h;
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFD4AF37' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B1E36' } };
+            cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+            cell.border = {
+              top: { style: 'medium', color: { argb: 'FF0B1E36' } },
+              bottom: { style: 'medium', color: { argb: 'FFC59B27' } },
+              left: { style: 'thin', color: { argb: 'FF334155' } },
+              right: { style: 'thin', color: { argb: 'FF334155' } }
+            };
+          });
+          headerRow.height = 26;
+
+          // Filas de datos con bandas alternas e incrustación de firma PNG
+          rows.forEach((r, i) => {
+            const rowNum = 6 + i;
+            const row = ws.getRow(rowNum);
+            const isAlt = i % 2 === 1;
+            const bgColor = isAlt ? 'FFF1F5F9' : 'FFFFFFFF';
+            const endDisplay = r.endTime || (r.status === 'Reservado' ? `${r.estEndTime} (Est.)` : '--');
+            const durDisplay = r.status === 'Completado' ? BusinessRules.formatDuration(r.durationMinutes) : '--';
+
+            const values = [
+              i + 1,
+              r.date,
+              r.contractorName,
+              r.company,
+              r.reason,
+              r.startTime,
+              endDisplay,
+              durDisplay,
+              r.status,
+              r.signatureData ? '' : '_________________'
+            ];
+
+            values.forEach((val, colIdx) => {
+              const cell = row.getCell(colIdx + 1);
+              cell.value = val;
+              cell.font = {
+                name: 'Calibri',
+                size: 10,
+                bold: colIdx === 0,
+                color: { argb: colIdx === 9 && !r.signatureData ? 'FF94A3B8' : 'FF0B1E36' }
+              };
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgColor } };
+              cell.alignment = {
+                vertical: 'middle',
+                horizontal: (colIdx === 0 || colIdx === 1 || colIdx >= 5) ? 'center' : 'left',
+                wrapText: true
+              };
+              cell.border = {
+                top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+              };
+            });
+
+            row.height = r.signatureData ? 38 : 24;
+
+            if (r.signatureData && r.signatureData.startsWith('data:image/png;base64,')) {
+              try {
+                const imgId = wb.addImage({ base64: r.signatureData, extension: 'png' });
+                ws.addImage(imgId, {
+                  tl: { col: 9.12, row: (rowNum - 1) + 0.12 },
+                  ext: { width: 120, height: 30 }
+                });
+              } catch (imgErr) {}
+            }
+          });
+
+          // Fila Total
+          const totalRowNum = 6 + rows.length;
+          const totalRow = ws.getRow(totalRowNum);
+          ws.getCell(`A${totalRowNum}`).value = 'Total';
+          ws.getCell(`B${totalRowNum}`).value = rows.length;
+          ws.getCell(`H${totalRowNum}`).value = `${(totalMinutes / 60).toFixed(1)} h`;
+          for (let col = 1; col <= 10; col++) {
+            const cell = totalRow.getCell(col);
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0B1E36' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+            cell.alignment = { vertical: 'middle', horizontal: col === 1 ? 'left' : 'center' };
+            cell.border = {
+              top: { style: 'medium', color: { argb: 'FF0B1E36' } },
+              bottom: { style: 'medium', color: { argb: 'FF0B1E36' } },
+              left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+              right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+            };
+          }
+          totalRow.height = 24;
+
+          const buffer = await wb.xlsx.writeBuffer();
+          const blob = new Blob([buffer], {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+          });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Equinox_Gold_Bitacora_PC_${BusinessRules.getTodayISO()}.xlsx`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Reporte Excel (.xlsx) descargado con formato corporativo.');
+          return;
+        } catch (err) {
+          console.warn('Error generando XLSX, usando respaldo CSV:', err);
+        }
+      }
+
+      // Respaldo CSV con separador ";" compatible con Excel en español
       const headers = [
-        'Fecha',
-        'Nombre Completo',
-        'Empresa',
-        'Motivo de Uso',
-        'Hora Inicio',
-        'Hora Salida',
-        'Duracion Total Calculada',
-        'Estado',
-        'Firma Digital Registrada'
+        'N°', 'Fecha', 'Nombre Completo', 'Empresa', 'Motivo de Uso',
+        'Hora Inicio', 'Hora Salida', 'Duración Total', 'Estado', 'Firma Digital'
       ];
-
-      const csvEscape = (val) => {
-        const s = String(val ?? '').replace(/"/g, '""');
-        return `"${s}"`;
-      };
-
-      const lines = [headers.map(csvEscape).join(',')];
-      rows.forEach(r => {
+      const csvEscape = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const lines = ['sep=;', headers.map(csvEscape).join(';')];
+      rows.forEach((r, idx) => {
         const endDisplay = r.endTime || (r.status === 'Reservado' ? `${r.estEndTime} (Est.)` : '--');
         const durDisplay = r.status === 'Completado' ? BusinessRules.formatDuration(r.durationMinutes) : '--';
-        const sigDisplay = r.signatureData ? 'Sí (Firma Digital Capturada)' : 'No';
         lines.push([
-          r.date,
-          r.contractorName,
-          r.company,
-          r.reason,
-          r.startTime,
-          endDisplay,
-          durDisplay,
-          r.status,
-          sigDisplay
-        ].map(csvEscape).join(','));
+          idx + 1, r.date, r.contractorName, r.company, r.reason,
+          r.startTime, endDisplay, durDisplay, r.status,
+          r.signatureData ? 'Sí (Firma Digital)' : 'No'
+        ].map(csvEscape).join(';'));
       });
-
-      // UTF-8 BOM para compatibilidad directa con Microsoft Excel
-      const csvContent = '\uFEFF' + lines.join('\r\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2649,7 +2825,7 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Reporte CSV exportado con codificación UTF-8.');
+      showToast('Reporte CSV descargado (compatible con Excel).');
     }
 
     function updateAdminUI() {
