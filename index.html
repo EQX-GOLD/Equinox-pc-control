@@ -355,37 +355,37 @@
         </div>
       </div>
 
-      <!-- Barra de Navegación (Contratistas + Acceso Admin separado) -->
-      <nav class="mt-4 -mb-3.5 flex items-center justify-between gap-2 overflow-x-auto" aria-label="Módulos del sistema">
-        <div class="flex items-center gap-1 sm:gap-2">
-          <button
-            type="button"
-            data-tab="kiosk"
-            class="tab-btn tab-active flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-lg transition-colors whitespace-nowrap"
-          >
-            <i data-lucide="monitor" class="w-4 h-4 text-[#D4AF37]"></i>
-            <span>1. Uso Inmediato y Cierre</span>
-          </button>
+      <!-- Barra de Navegación (Solo con Reserva + Acceso Admin siempre visible) -->
+      <nav class="mt-4 -mb-3.5 flex flex-wrap items-center justify-between gap-2" aria-label="Módulos del sistema">
+        <div class="flex flex-wrap items-center gap-1 sm:gap-2">
           <button
             type="button"
             data-tab="booking"
-            class="tab-btn tab-inactive flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-lg transition-colors whitespace-nowrap"
+            class="tab-btn tab-active flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg transition-colors whitespace-nowrap"
           >
             <i data-lucide="calendar-clock" class="w-4 h-4 text-[#D4AF37]"></i>
-            <span>2. Agendar Turno</span>
+            <span>1. Agendar Turno</span>
+          </button>
+          <button
+            type="button"
+            data-tab="kiosk"
+            class="tab-btn tab-inactive flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg transition-colors whitespace-nowrap"
+          >
+            <i data-lucide="monitor" class="w-4 h-4 text-[#D4AF37]"></i>
+            <span>2. Sesión Activa / Cierre</span>
           </button>
           <button
             type="button"
             id="logbookTabBtn"
             data-tab="logbook"
-            class="tab-btn tab-inactive hidden flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-lg transition-colors whitespace-nowrap"
+            class="tab-btn tab-inactive hidden flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg transition-colors whitespace-nowrap"
           >
             <i data-lucide="shield-check" class="w-4 h-4 text-[#D4AF37]"></i>
-            <span>Bitácora y Supervisión (Admin)</span>
+            <span>Bitácora y Supervisión</span>
           </button>
         </div>
 
-        <div class="flex items-center gap-2 pb-1.5 flex-shrink-0">
+        <div class="flex items-center gap-2 pb-2 flex-shrink-0">
           <button
             type="button"
             id="adminAccessBtn"
@@ -457,13 +457,39 @@
     <!-- ===================================================================
          MÓDULO 1: USO INMEDIATO Y CIERRE (MODO QUIOSCO)
          =================================================================== -->
-    <section id="panel-kiosk" class="tab-panel space-y-6">
+    <section id="panel-kiosk" class="tab-panel hidden space-y-6">
+      <!-- Aviso de Solo con Reserva (visible para contratistas cuando no hay sesión activa) -->
+      <div id="kioskReservationRequiredCard" class="bg-white rounded-xl shadow-sm border border-slate-200 p-8 text-center space-y-4">
+        <div class="mx-auto w-14 h-14 rounded-full bg-[#0B1E36]/5 border border-[#D4AF37]/50 flex items-center justify-center">
+          <i data-lucide="calendar-check-2" class="w-7 h-7 text-[#C59B27]"></i>
+        </div>
+        <div class="max-w-lg mx-auto space-y-1.5">
+          <h2 class="text-lg font-bold text-[#0B1E36]">Uso Exclusivo con Reserva Previa</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Para mantener el orden y evitar esperas, la computadora compartida solo puede utilizarse con turno agendado.
+            Si ya reservó para hoy, diríjase a <strong>1. Agendar Turno</strong> y pulse <strong>Iniciar turno</strong>.
+          </p>
+        </div>
+        <div class="pt-1">
+          <button
+            type="button"
+            id="goToBookingBtn"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#C59B27] hover:bg-[#D4AF37] text-[#0B1E36] text-sm font-bold shadow-sm transition-colors"
+          >
+            <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+            Ir a Agendar Turno
+          </button>
+        </div>
+        <p class="text-xs text-slate-400">
+          ¿Contratista nuevo o emergencia sin cita? Solicite al Administrador que habilite su turno desde <strong>Acceso Admin</strong>.
+        </p>
+      </div>
       <!-- Vista Check-In (Cuando la PC está DISPONIBLE) -->
-      <div id="kioskCheckInCard" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div id="kioskCheckInCard" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="bg-[#132F52] px-6 py-4 flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <i data-lucide="log-in" class="w-5 h-5 text-[#D4AF37]"></i>
-            <h2 class="text-base sm:text-lg font-bold text-white">Registro de Inicio de Uso (Check-In)</h2>
+            <h2 class="text-base sm:text-lg font-bold text-white">Registro Directo sin Reserva (Solo Admin)</h2>
           </div>
           <span class="text-xs font-medium px-2.5 py-1 rounded bg-[#0B1E36] text-[#D4AF37] border border-[#D4AF37]/40">Modo Quiosco</span>
         </div>
@@ -693,7 +719,7 @@
     <!-- ===================================================================
          MÓDULO 2: AGENDAR TURNO ANTICIPADO (RESERVAS)
          =================================================================== -->
-    <section id="panel-booking" class="tab-panel hidden space-y-6">
+    <section id="panel-booking" class="tab-panel space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Columna izquierda: Formulario de reserva -->
         <div class="lg:col-span-5 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -1722,7 +1748,7 @@
     const AppState = {
       records: [],
       blocks: [],
-      activeTab: 'kiosk',
+      activeTab: 'booking',
       selectedBookingDate: BusinessRules.getNextWorkdayISO(),
       confirmCallback: null,
       isAdmin: false
@@ -1985,6 +2011,8 @@
         headline.textContent = `EN USO POR ${active.contractorName} - ${active.company}`;
         subline.textContent = `Inicio: ${active.startTime} • Salida estimada: ${active.estEndTime || '--:--'} • Motivo: ${active.reason}`;
 
+        const reqCard = document.getElementById('kioskReservationRequiredCard');
+        if (reqCard) reqCard.classList.add('hidden');
         checkInCard.classList.add('hidden');
         checkOutCard.classList.remove('hidden');
 
@@ -2013,7 +2041,9 @@
           subline.textContent = 'La computadora compartida está libre para iniciar una nueva sesión.';
         }
 
-        checkInCard.classList.remove('hidden');
+        const reqCard = document.getElementById('kioskReservationRequiredCard');
+        if (reqCard) reqCard.classList.toggle('hidden', AppState.isAdmin);
+        checkInCard.classList.toggle('hidden', !AppState.isAdmin);
         checkOutCard.classList.add('hidden');
 
         // Pre-llenar hora de inicio con reloj actual si está vacío
@@ -2375,6 +2405,12 @@
       e.preventDefault();
       const errBox = document.getElementById('ciErrorBox');
       errBox.classList.add('hidden');
+
+      if (!AppState.isAdmin) {
+        errBox.textContent = 'El uso de la PC requiere reserva previa. Por favor agende su turno en la pestaña "1. Agendar Turno".';
+        errBox.classList.remove('hidden');
+        return;
+      }
 
       if (getActiveSession()) {
         errBox.textContent = 'La computadora ya se encuentra en uso.';
@@ -2860,8 +2896,9 @@
       if (emailBadge) emailBadge.textContent = '';
       updateAdminUI();
       if (AppState.activeTab === 'logbook') {
-        switchTab('kiosk');
+        switchTab('booking');
       }
+      renderStatusAndKiosk();
       renderBookingModule();
       showToast('Sesión de administrador cerrada. Vista de contratistas activa.', 'info');
     }
@@ -2970,6 +3007,10 @@
       document.getElementById('adminAccessBtn').addEventListener('click', openAdminLoginModal);
       document.getElementById('adminLogoutBtn').addEventListener('click', logoutAdmin);
       document.getElementById('adminPanelLogoutBtn').addEventListener('click', logoutAdmin);
+      const goToBookingBtn = document.getElementById('goToBookingBtn');
+      if (goToBookingBtn) {
+        goToBookingBtn.addEventListener('click', () => switchTab('booking'));
+      }
       document.getElementById('adminForceReleaseBtn').addEventListener('click', () => {
         const active = getActiveSession();
         if (active) forceReleaseSession(active.id);
@@ -3033,10 +3074,12 @@
           const emailBadge = document.getElementById('adminUserEmail');
           if (emailBadge && user.email) emailBadge.textContent = user.email;
           updateAdminUI();
+          renderStatusAndKiosk();
           renderBookingModule();
         } else {
           AppState.isAdmin = false;
           updateAdminUI();
+          renderStatusAndKiosk();
         }
       });
 
